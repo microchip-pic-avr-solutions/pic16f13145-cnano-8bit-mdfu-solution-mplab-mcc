@@ -126,7 +126,6 @@ static com_adapter_result_t DataSend(uint8_t *data, size_t length)
 
             if (SERCOM_ErrorGet() != 0U)
             {
-#warning "Handle Transmission Error."
             }
         }
     }

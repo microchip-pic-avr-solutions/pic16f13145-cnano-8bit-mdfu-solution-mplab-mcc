@@ -13,7 +13,7 @@
 */
 
 /*
-© [2026] Microchip Technology Inc. and its subsidiaries.
+ï¿½ [2026] Microchip Technology Inc. and its subsidiaries.
 
     Subject to your compliance with these terms, you may use Microchip 
     software and any derivatives exclusively with Microchip products. 
@@ -48,7 +48,7 @@ void CLOCK_Initialize(void)
         | (0 << _OSCEN_LFOEN_POSN)   // LFOEN disabled
         | (0 << _OSCEN_ADOEN_POSN)   // ADOEN disabled
         | (0 << _OSCEN_PLLEN_POSN);  // PLLEN disabled
-    OSCFRQ = (5 << _OSCFRQ_FRQ_POSN);  // FRQ 32_MHz
+    OSCFRQ = (5 << _OSCFRQ_FRQ_POSN);  // FRQ 16_MHz
     OSCTUNE = (0 << _OSCTUNE_TUN_POSN);  // TUN 0x0
 
 }

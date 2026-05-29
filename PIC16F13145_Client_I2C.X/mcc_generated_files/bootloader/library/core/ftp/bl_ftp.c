@@ -490,13 +490,9 @@ static void DeviceResetCheck(void)
     if (true == resetPending)
     {
 #if defined(PIC_ARCH)
-        /* cppcheck-suppress misra-c2012-4.6 */
-        __delay_ms((unsigned long)14U);
         /* cppcheck-suppress misra-c2012-4.9 */
         RESET();
 #elif defined(AVR_ARCH)
-        /* cppcheck-suppress misra-c2012-4.6 */
-        _delay_ms((double)14U);
         /* cppcheck-suppress misra-c2012-4.9 */
         ccp_write_io((void *) &RSTCTRL.SWRR, (unsigned char)RESET_BIT_MASK);
 #endif

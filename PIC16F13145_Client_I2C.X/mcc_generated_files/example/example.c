@@ -32,9 +32,6 @@
 #include "../bootloader/library/core/ftp/bl_ftp.h"
 #include "../bootloader/library/core/bl_interrupt.h"
 #include "../system/pins.h"
-#if BL_BOOT_VERIFICATION_ENABLED == 1  
-#include "../library/core/bl_boot_verify.h"
-#endif
 #include "example.h"
 
 /**
@@ -82,9 +79,6 @@
 
 typedef enum
 {
-#if BL_BOOT_VERIFICATION_ENABLED == 1  
-    BOOTSCAN,  
-#endif
     BOOTLOADER,
     APPLICATION,
     ERROR_STATE,
@@ -96,8 +90,6 @@ static bool ForcedEntryCheck(void);
 
 void BL_Example(void)
 {
-#warning "Customize the process logic to handle the bootloader processes."
-
     bl_result_t result = BL_FAIL;
 
     switch (BootState)
@@ -108,20 +100,6 @@ void BL_Example(void)
         bootloaderIsRunning = 0;
         BL_ApplicationStart();
         break;
-#if BL_BOOT_VERIFICATION_ENABLED == 1  
-    case BOOTSCAN:
-        result = CRC32_BOOT_Validate((flash_address_t)0x0000,(uint32_t)(BL_APPLICATION_START_ADDRESS -HASH_DATA_SIZE),(flash_address_t)(BL_APPLICATION_START_ADDRESS - HASH_DATA_SIZE));
-        /* CRC Calculation is successful */
-        if (BL_PASS == result) 
-        {
-            BootState = BOOTLOADER;
-        }
-        else 
-        {
-            BootState = ERROR_STATE;
-        }
-        break;
-#endif
     case BOOTLOADER:
         BL_INDICATOR_ON();
         result = FTP_Task();
@@ -133,7 +111,6 @@ void BL_Example(void)
 
     if ((bl_result_t)BL_ERROR_VERIFICATION_FAIL == result)
     {
-#warning "Handle a failed bootload image however the user sees fit."
     }
 }
 
@@ -146,13 +123,7 @@ bl_example_result_t BL_ExampleInitialize(void)
 
     if((bl_result_t)BL_PASS == initStatus)
     {
-#warning "Customize the Initialization steps for the startup process and set the BootState accordingly."
-        // Make assumption: We always start in bootload state
-#if BL_BOOT_VERIFICATION_ENABLED == 1  
-        BootState = BOOTSCAN; 
-#else
         BootState = BOOTLOADER;
-#endif
         /**
          * On startup we must figure out what the bootloader is being requested to do.
          * If forced entry is being requested, we can short cut the verification scheme.
@@ -176,7 +147,6 @@ bl_example_result_t BL_ExampleInitialize(void)
 static bool ForcedEntryCheck(void)
 {
     bool result = false;
-#warning "Users can write their own process startup logic and return true when a bootload is needed."
     for (uint8_t i = 0U; i != 0xFFU; i++)
     {
         asm("nop");

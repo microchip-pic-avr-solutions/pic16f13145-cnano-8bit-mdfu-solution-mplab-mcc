@@ -48,9 +48,7 @@
 #define HASH_CALC_LENGTH    (HASH_STORE_ADDRESS - (uint32_t)BL_APPLICATION_START_ADDRESS)
 
 static void CRC32_Calculate(flash_address_t startAddress, uint32_t length, uint32_t *crcSeed);
-#if (BL_BOOT_VERIFICATION_ENABLED == 0)
 static bl_result_t CRC32_Validate(flash_address_t startAddress, uint32_t length, flash_address_t refAddress);
-#endif
 
 #if defined(_PIC18) || defined(AVR_ARCH)
 
@@ -112,11 +110,7 @@ static void CRC32_Calculate(flash_address_t startAddress, uint32_t length, uint3
 }
 #endif
 
-#if (BL_BOOT_VERIFICATION_ENABLED == 1)
-bl_result_t CRC32_Validate(flash_address_t startAddress, uint32_t length, flash_address_t refAddress)
-#else
 static bl_result_t CRC32_Validate(flash_address_t startAddress, uint32_t length, flash_address_t refAddress)
-#endif
 {
     bl_result_t result = BL_FAIL;
     uint32_t crc = CRC_SEED;

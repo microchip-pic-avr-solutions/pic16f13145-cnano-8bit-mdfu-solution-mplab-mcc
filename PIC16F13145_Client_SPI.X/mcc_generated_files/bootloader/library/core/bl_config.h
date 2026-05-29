@@ -66,13 +66,6 @@
 #define IS_VERIFICATION_SCHEME_CRC32 (1U)
 
 /**
-* @ingroup mdfu_client_8bit_core
-* @def BL_BOOT_VERIFICATION_ENABLED
-* Defines whether the verification of bootloader space using CRC32 is enabled.
-*/
-#define BL_BOOT_VERIFICATION_ENABLED (0)
-
-/**
  * @ingroup mdfu_client_8bit_core
  * @def BL_IMAGE_FORMAT_MAJOR_VERSION
  * Represents the major version of the image format that is

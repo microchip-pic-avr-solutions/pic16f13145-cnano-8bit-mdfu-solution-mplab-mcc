@@ -165,7 +165,10 @@ com_adapter_result_t COM_FrameTransfer(uint8_t *receiveBufferPtr, uint16_t * rec
         }
 
         // Sets the state of the read command if needed
-        if (nextByte == (uint8_t) HOST_WRITE_CODE)
+        // ONLY check for HOST_WRITE_CODE when NOT in the middle of a SEND operation
+        // During SEND_LENGTH/SEND_RESPONSE, the host's dummy bytes could accidentally
+        // match HOST_WRITE_CODE and corrupt the state machine
+        if ((nextByte == (uint8_t) HOST_WRITE_CODE) && (comState == (unsigned int)NO_ACTION))
         {
             comState = READ_COMMAND;
         }
@@ -186,6 +189,14 @@ com_adapter_result_t COM_FrameTransfer(uint8_t *receiveBufferPtr, uint16_t * rec
                     bytesSent += 1U;
                 }
             }
+
+            // Ensure SPI transmission is fully complete before proceeding
+            // Wait for transmit buffer to be ready (no pending transmission)
+            while (false == SERCOM_IsTxReady())
+            {
+                // Wait for SPI shift register to complete
+            }
+
             // Resets the rx buffer
             while (true == SERCOM_IsRxReady())
             {
@@ -208,14 +219,22 @@ com_adapter_result_t COM_FrameTransfer(uint8_t *receiveBufferPtr, uint16_t * rec
                     bytesSent += 1U;
                 }
             }
+
+            // Ensure SPI transmission is fully complete before declaring done
+            // Wait for transmit buffer to be ready (no pending transmission)
+            while (false == SERCOM_IsTxReady())
+            {
+                // Wait for SPI shift register to complete
+            }
+
             // Resets the rx buffer
             while (true == SERCOM_IsRxReady())
             {
                 (void) SERCOM_ByteRead();
             }
 
-            // Sets the state to expect the length packet again
-            comState = SEND_LENGTH;
+            // Sets the state back to NO_ACTION to wait for next command
+            comState = NO_ACTION;
             bytesSent = 0U;
 
             // Sets the completed status to notify the FTP code.

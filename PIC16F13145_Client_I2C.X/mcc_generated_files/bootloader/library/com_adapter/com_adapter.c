@@ -325,6 +325,11 @@ com_adapter_result_t COM_FrameTransfer(uint8_t *receiveBufferPtr, uint16_t *rece
         else
         {
             result = comStatus;
+            // Clear the status after reading to prevent stale status on next call
+            if (comStatus == (unsigned int)COM_SEND_COMPLETE)
+            {
+                comStatus = COM_BUSY;
+            }
         }
     }
 

@@ -51,6 +51,21 @@ For additional information, refer to the following resources:
 - [PIC16F13145 Curiosity Nano Evaluation Kit](https://www.microchip.com/en-us/development-tool/ev06m52a)
 - USB C cable
 
+### Pin Configuration
+
+| Interface | Pin | Function |
+|-----------|-----|----------|
+| **UART**  | RC4 | UART TX (CDC port) |
+|           | RC5 | UART RX (CDC port) |
+| **SPI**   | RC6 | MOSI |
+|           | RC7 | MISO |
+|           | RB7 | SCK |
+|           | RB5 | SS (configured via --chip-select in run.bat) |
+| **I<sup>2</sup>C** | RB4 | SDA |
+|           | RB6 | SCL |
+| **Common** | RC3 | Button (SW0) - Reset to bootloader |
+|           | RC2 | LED (LED0) - Status indicator |
+
 ---
 
 ## Bootloader & Application Features
@@ -63,8 +78,8 @@ MDFU
 
 **Application Features (UART/SPI/I<sup>2</sup>C):**
 - LED blink using timer interrupt
-- Bootloader mode re-entry by switch press 
-- Default application image for direct flashing (`App_UART.img` or `App_SPI.img` or `App_I2C.img`)
+- Reset to the bootloader mode pressing the on-board button (SW0 on pin RC3)
+- Default application image for direct Flashing (`App_UART.img` or `App_SPI.img` or `App_I2C.img`)
 
 ---
 
@@ -73,7 +88,7 @@ MDFU
 ### General Steps
 
 1. Open MPLAB® X IDE.
-2. Open the bootloader project by navigating to `File>Open Project...` and select the bootloader project from the file system navigator, `PIC16F13145_Client_<interface>.X`
+2. Open the bootloader project by navigating to `File>Open Project...` and select the bootloader project from the file system navigator, `PIC16F13145_Client_<interface>.X`.
 3. Set bootloader project as main, clean/build, and program the device.
     - In the **Projects** tab, right click the Bootloader project folder and select *Set as Main Project*
     - From the **Projects** tab, right click again the Bootloader project folder and select *Clean and Build*
@@ -97,8 +112,9 @@ MDFU
 - Application project path: `PIC16F13145_App_UART.X`
 - Run script example:
   ```bash
-  pymdfu update -v debug --tool serial --port <Port Name> --baudrate 115200 --image App_UART.img
+  pymdfu update -v debug --tool serial --port <Port Name> --baudrate 9600 --image App_UART.img
   ```
+</details>
 
 <details>
 <summary><strong>SPI</strong></summary>
@@ -152,8 +168,8 @@ Data Visualizer Settings:
 
 **General Tips:**
 - Use the MPLAB® Data Visualizer to confirm port and monitor serial output
-- On-board LED indicates the bootloader status; LED blinks at application entry
-- Press the nano switch to re-enter Bootloader mode and Re-initiate the update
+- On-board LED (LED0) indicates status: solid in bootloader, blinking in application
+- Press the on-board button (SW0) while the application is running to trigger a reset, and re-enter the bootloader mode
 
 ---
 
