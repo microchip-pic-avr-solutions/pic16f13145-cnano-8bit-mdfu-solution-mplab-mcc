@@ -21,18 +21,35 @@
  * THIS SOFTWARE WILL NOT EXCEED THE AMOUNT OF FEES, IF ANY, THAT YOU
  * HAVE PAID DIRECTLY TO MICROCHIP FOR THIS SOFTWARE.
  *
- * @file        example.c
+ * @file        bl_example.c
  * @ingroup     mdfu_client_8bit
  *
  * @brief       This file contains APIs for running a bootloader update process
  *              using the FTP Handler and bootloader APIs.
  */
-#include "../bootloader/library/core/bl_core.h"
-#include "../bootloader/library/core/bl_app_verify.h"
-#include "../bootloader/library/core/ftp/bl_ftp.h"
-#include "../bootloader/library/core/bl_interrupt.h"
-#include "../system/pins.h"
-#include "example.h"
+#include "../library/core/bl_core.h"
+#include "../library/core/bl_app_verify.h"
+#include "../library/core/ftp/bl_ftp.h"
+#include "../library/core/bl_interrupt.h"
+#include "../../system/pins.h"
+
+/**
+ * Boot scan verification setting.
+ * To enable boot scan (set to 1), copy and paste the following into:
+ * Project Properties > XC8 Linker > Additional options > Checksum:
+ *
+ * 0000-7FFB@7FFC,width=-4,algorithm=-5,offset=FFFFFFFF,polynomial=04C11DB7
+ *
+ * Otherwise, leave this set to 0 to disable boot scan verification.
+ */
+#ifndef BL_BOOT_VERIFICATION_ENABLED
+#define BL_BOOT_VERIFICATION_ENABLED 0
+#endif
+
+#if BL_BOOT_VERIFICATION_ENABLED == 1
+#include "../library/core/bl_boot_verify.h"
+#endif
+#include "bl_example.h"
 
 /**
  * @ingroup mdfu_client_8bit
@@ -79,6 +96,9 @@
 
 typedef enum
 {
+#if BL_BOOT_VERIFICATION_ENABLED == 1
+    BOOTSCAN,
+#endif
     BOOTLOADER,
     APPLICATION,
     ERROR_STATE,
@@ -90,16 +110,32 @@ static bool ForcedEntryCheck(void);
 
 void BL_Example(void)
 {
+#warning "Customize the process logic to handle the bootloader processes."
+
     bl_result_t result = BL_FAIL;
 
     switch (BootState)
     {
     case APPLICATION:
         BL_INDICATOR_OFF();
-        // switch the interrupt flag to handle application interrupts 
+        // switch the interrupt flag to handle application interrupts
         bootloaderIsRunning = 0;
         BL_ApplicationStart();
         break;
+#if BL_BOOT_VERIFICATION_ENABLED == 1
+    case BOOTSCAN:
+        result = CRC32_BOOT_Validate((flash_address_t)0x0000,(uint32_t)(BL_APPLICATION_START_ADDRESS -HASH_DATA_SIZE),(flash_address_t)(BL_APPLICATION_START_ADDRESS - HASH_DATA_SIZE));
+        /* CRC Calculation is successful */
+        if (BL_PASS == result) 
+        {
+            BootState = BOOTLOADER;
+        }
+        else 
+        {
+            BootState = ERROR_STATE;
+        }
+        break;
+#endif
     case BOOTLOADER:
         BL_INDICATOR_ON();
         result = FTP_Task();
@@ -111,6 +147,7 @@ void BL_Example(void)
 
     if ((bl_result_t)BL_ERROR_VERIFICATION_FAIL == result)
     {
+#warning "Handle a failed bootload image however the user sees fit."
     }
 }
 
@@ -123,18 +160,30 @@ bl_example_result_t BL_ExampleInitialize(void)
 
     if((bl_result_t)BL_PASS == initStatus)
     {
+#warning "Customize the Initialization steps for the startup process and set the BootState accordingly."
+        // Make assumption: We always start in bootload state
+#if BL_BOOT_VERIFICATION_ENABLED == 1
+        BootState = BOOTSCAN;
+#else
         BootState = BOOTLOADER;
+#endif
         /**
          * On startup we must figure out what the bootloader is being requested to do.
-         * If forced entry is being requested, we can short cut the verification scheme.
+         * If forced entry is being requested, skip the verification scheme.
          * Otherwise check for a valid application
          */
         bool isForcedEntry = ForcedEntryCheck();
-        bool isImageVerified = (bool)(BL_PASS == BL_ImageVerify());
-        if ((!isForcedEntry) && isImageVerified)
+
+        if (!isForcedEntry)
         {
-            // Set the application state
-            BootState = APPLICATION;
+            bl_result_t verifyResult = BL_ImageVerify();
+            bool isImageVerified = ((bl_result_t)BL_PASS == verifyResult);
+
+            if(isImageVerified)
+            {
+                // Set the application state
+                BootState = APPLICATION;
+            }
         }
     }
     else
@@ -147,13 +196,9 @@ bl_example_result_t BL_ExampleInitialize(void)
 static bool ForcedEntryCheck(void)
 {
     bool result = false;
-    for (uint8_t i = 0U; i != 0xFFU; i++)
-    {
-        asm("nop");
-    }
+#warning "Users can write their own process startup logic and return true when a bootload is needed."
     // Check for entry pin signal
-    /* cppcheck-suppress misra-c2012-10.1 */
-    if (IO_PIN_ENTRY_GetInputValue() == IO_PIN_ENTRY_RUN_BL)
+    if ((uint8_t)IO_PIN_ENTRY_GetInputValue() == (uint8_t)IO_PIN_ENTRY_RUN_BL)
     {
         result = true;
     }

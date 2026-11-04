@@ -33,7 +33,7 @@
     THIS SOFTWARE.
 */
 #include "mcc_generated_files/system/system.h"
-#include "mcc_generated_files/example/example.h"
+#include "mcc_generated_files/bootloader/example/bl_example.h"
 
 /*
     Main application

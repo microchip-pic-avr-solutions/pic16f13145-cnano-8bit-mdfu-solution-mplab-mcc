@@ -38,9 +38,9 @@ For additional information, refer to the following resources:
 ### Software Used
 
 - [MPLAB&reg; X IDE 6.30 or newer](https://www.microchip.com/en-us/tools-resources/develop/mplab-x-ide)
-- [XC8 Compiler](https://www.microchip.com/en-us/tools-resources/develop/mplab-xc-compilers)
-- MCC Core v5.8.2 or later
-- MCC Melody Core v2.9.1 or later
+- [XC8 Compiler](https://www.microchip.com/en-us/tools-resources/develop/mplab-xc-compilers) v3.10 or later
+- MCC Core v5.9.0 or later
+- MCC Melody Core v2.10.1 or later
 - [MCC Melody 8-Bit MDFU Client](https://www.npmjs.com/package/@mchp-mcc/mdfu-client-8bit)
 - [Python v3.8 or later](https://www.python.org/)
 - [pyfwimagebuilder v1.0.1.14 or later](https://pypi.org/project/pyfwimagebuilder/)
@@ -95,13 +95,30 @@ MDFU
     - Right click the Bootloader project folder again and select *Make and Program Device*
     - The bootloader will indicate that it is running and ready to receive an image by lighting the on-board LED
 4. Open the application project by navigating to `File>Open Project...` and select the application project from the file system navigator: `PIC16F13145_App_<interface>.X`
-    - Navigate to the Project Properties, select the **Building** tab, and enable the `Execute this line after build` option
-    - From the **Projects** tab, right click the Application project folder again and select *Clean and Build*
-5. Edit and run the update script (`run.bat`/`run.sh`) for the user platform, setting the correct port/interface below.
-    - Open the `PIC16F13145_App_<interface>.X > run.bat`on Windows or the `run.sh` on Mac or Linux
-    - In MPLAB® X IDE, this file can be found under the **Important Files** tab in the project
+5. Run the firmware update with the default application image.
+    - In MPLAB® X IDE, the update script can be found under **Source Files** tab in the project tab
+    - Open the `PIC16F13145_App_<interface>.X > run.bat` on Windows or the `run.sh` on Mac or Linux
+    - Edit the script if needed to set the correct port/interface (see [Operation by Interface](#operation-by-interface) below for examples)
+    - Right click on the script then, select "run"
+    - Once the update is complete, the LED should start blinking shortly, indicating the application is running
 
 > **Note:** This process will execute the `pymdfu` update command through an MPLAB® X console and print the output within IDE. If the user does not have access to the Python environment within MPLAB® X, the user can copy the command from the script into any terminal with access to the `pymdfu` Python tool.
+
+6. Modify the LED blink speed (optional).
+    - Open `main.c` in the application project located under **Source Files**
+    - Locate the `LED_TOGGLE_PERIOD_MS` macro definition
+    - Change the value from `500U` to `100U`
+7. Generate the new application image.
+    - Navigate to the Project Properties, select the **Building** tab, and enable the `Execute this line after build` option
+    - From the **Projects** tab, right click the Application project folder and select *Clean and Build*
+    - This will compile the application and automatically generate a new firmware image file (`App_<interface>.img`)
+8. Enter bootloader mode.
+    - Press the on-board button
+    - The LED will change from blinking to solid, indicating the device has entered bootloader mode
+9. Update the device with the new application image.
+    - Run the `run.bat` or `run.sh` script again
+    - The device will be programmed with the new application image
+    - The LED should now blink at a faster speed, confirming there is a new application programmed onto the device
 
 #### Operation by Interface
 
@@ -155,11 +172,11 @@ Upgrade finished successfully
 
 - Adding the CLI flag -v debug at the end of the pymdfu command will enable debug logging for the Python tool, allowing the user to see the data transfers in more detail
 
-- The user can see the program print statements by opening the MPLAB® Data Visualizer and selecting the Display as text in terminal button on the Curiosity Nano's port name
+- To view the program's print statements, open the MPLAB® Data Visualizer, click the play button (▶) next to the Curiosity Nano's port name to start capturing data, then click the 'Send to terminal' button to display the output as text
 
 Data Visualizer Settings:
 
-- Baud rate: 115200
+- Baud rate: 9600
 - Char Length: 8
 - Parity Bit: None
 - Stop Bits: 1
@@ -168,8 +185,8 @@ Data Visualizer Settings:
 
 **General Tips:**
 - Use the MPLAB® Data Visualizer to confirm port and monitor serial output
-- On-board LED (LED0) indicates status: solid in bootloader, blinking in application
-- Press the on-board button (SW0) while the application is running to trigger a reset, and re-enter the bootloader mode
+- The on-board LED (LED0) indicates the status: solid in bootloader, blinking in application
+- Press the on-board button (SW0) while the application is running to trigger a reset, and re-enter Bootloader mode
 
 ---
 

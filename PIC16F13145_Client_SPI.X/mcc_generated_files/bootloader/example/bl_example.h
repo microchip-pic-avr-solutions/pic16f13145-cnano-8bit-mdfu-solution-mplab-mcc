@@ -21,14 +21,14 @@
  * THIS SOFTWARE WILL NOT EXCEED THE AMOUNT OF FEES, IF ANY, THAT YOU 
  * HAVE PAID DIRECTLY TO MICROCHIP FOR THIS SOFTWARE.
  * 
- * @file        example.h
+ * @file        bl_example.h
  * @ingroup     mdfu_client_8bit
  *
  * @brief       This file contains prototypes for APIs that can be used to run a device firmware upgrade process.
  */
-#ifndef EXAMPLE_H
+#ifndef BL_EXAMPLE_H
 /* cppcheck-suppress misra-c2012-2.5; This is a false positive. */
-#define	EXAMPLE_H
+#define	BL_EXAMPLE_H
 
 #ifdef __XC
 #include <xc.h>
@@ -57,4 +57,4 @@ bl_example_result_t BL_ExampleInitialize(void);
  */
 void BL_Example(void);
 
-#endif // EXAMPLE_H
+#endif // BL_EXAMPLE_H

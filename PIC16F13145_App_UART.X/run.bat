@@ -4,4 +4,4 @@ REM -               DFU using the pymdfu host tool
 REM -
 REM - @requirements:  python, pymdfu
 REM ----------------------------------------------------------------------------
-pymdfu update -v debug --tool serial --port <COM_PORT> --baudrate 9600 --image App_UART.img
+pymdfu update -v debug --tool serial --port <Port Name> --baudrate 9600 --image App_UART.img

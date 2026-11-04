@@ -94,8 +94,8 @@
 #define BL_INDICATOR_WPU                  WPUCbits.WPUC2
 #define BL_INDICATOR_OD                   ODCONCbits.ODCC2
 #define BL_INDICATOR_ANS                  ANSELCbits.ANSC2
-#define BL_INDICATOR_SetHigh()            do { LATCbits.LATC2 = 1; } while(0)
-#define BL_INDICATOR_SetLow()             do { LATCbits.LATC2 = 0; } while(0)
+#define BL_INDICATOR_SetHigh()            do { LATCbits.LATC2 = 1U; } while(0)
+#define BL_INDICATOR_SetLow()             do { LATCbits.LATC2 = 0U; } while(0)
 #define BL_INDICATOR_Toggle()             do { LATCbits.LATC2 = ~LATCbits.LATC2; } while(0)
 #define BL_INDICATOR_GetValue()           PORTCbits.RC2
 #define BL_INDICATOR_SetDigitalInput()    do { TRISCbits.TRISC2 = 1; } while(0)

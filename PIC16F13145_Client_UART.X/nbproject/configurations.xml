@@ -9,7 +9,7 @@
                      projectFiles="true">
         <logicalFolder name="bootloader" displayName="bootloader" projectFiles="true">
           <logicalFolder name="example" displayName="example" projectFiles="true">
-            <itemPath>mcc_generated_files/example/example.h</itemPath>
+            <itemPath>mcc_generated_files/bootloader/example/bl_example.h</itemPath>
           </logicalFolder>
           <logicalFolder name="library" displayName="library" projectFiles="true">
             <logicalFolder name="com_adapter" displayName="com_adapter" projectFiles="true">
@@ -69,7 +69,7 @@
             <itemPath>mcc_generated_files/bootloader/configurations/bootloader_configuration.toml</itemPath>
           </logicalFolder>
           <logicalFolder name="example" displayName="example" projectFiles="true">
-            <itemPath>mcc_generated_files/example/example.c</itemPath>
+            <itemPath>mcc_generated_files/bootloader/example/bl_example.c</itemPath>
           </logicalFolder>
           <logicalFolder name="library" displayName="library" projectFiles="true">
             <logicalFolder name="com_adapter" displayName="com_adapter" projectFiles="true">
